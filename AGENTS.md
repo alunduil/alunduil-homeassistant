@@ -9,9 +9,9 @@ for reading the live Home Assistant configuration.
 mount is down, `config/` is empty and
 `systemctl --user status homeassistant-config.service` says why.
 
-Reads of `secrets.yaml` and the credential files in `.storage/` are denied.
-The rest of `.storage/`, including registries, automation traces, and
-restored state, is readable.
+Leave `secrets.yaml` and the credential files in `.storage/` unread; Claude
+Code denies them. The rest of `.storage/`, including registries, automation
+traces, and restored state, is readable.
 
 The repository is public. Commit nothing from `config/` and nothing that
 describes the house's devices, automations, or occupancy; keep that in
@@ -24,7 +24,7 @@ through the File editor app. For each change:
 
 1. Name the file, quote the YAML to replace with enough context to find it,
    and give the replacement.
-2. Name the reload under Developer tools > YAML that applies it, or say that
+2. Name the reload that applies it, from Developer tools > YAML, or say that
    it needs a restart.
 3. Give the check that confirms it, such as an entity state or an automation
    trace.
