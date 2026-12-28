@@ -1,0 +1,15 @@
+---
+extends: default
+
+rules:
+  # Pinned `uses:` lines and blueprint descriptions run past 80 columns.
+  line-length:
+    max: 120
+    allow-non-breakable-inline-mappings: true
+  # Pinned `uses:` lines put their version comment one space after the SHA.
+  comments:
+    min-spaces-from-content: 1
+
+  # YAML 1.1 reads the GitHub Actions `on:` key as a boolean.
+  truthy:
+    check-keys: false
