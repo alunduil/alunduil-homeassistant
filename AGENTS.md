@@ -9,20 +9,9 @@ for reading the live Home Assistant configuration.
 mount is down, `config/` is empty and
 `systemctl --user status homeassistant-config.service` says why.
 
-Standard layout:
-
-- `configuration.yaml`: the entry point. It includes the files below and
-  holds template, sensor, and rest blocks.
-- `automations.yaml`, `scripts.yaml`, `scenes.yaml`: written by the UI
-  editors as well as by hand.
-- `customize.yaml`, `groups.yaml`, `packages/`: included from
-  `configuration.yaml` when present.
-- `blueprints/`: imported blueprints.
-- `.storage/`: registries, automation traces, restored state, and
-  integration credentials.
-- `secrets.yaml`: credentials, referenced by `!secret` key.
-
 Reads of `secrets.yaml` and the credential files in `.storage/` are denied.
+The rest of `.storage/`, including registries, automation traces, and
+restored state, is readable.
 
 The repository is public. Commit nothing from `config/` and nothing that
 describes the house's devices, automations, or occupancy; keep that in
