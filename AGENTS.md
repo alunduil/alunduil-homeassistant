@@ -5,17 +5,25 @@ for reading the live Home Assistant configuration.
 
 ## Live configuration
 
-`config/` links to a read-only mount of Home Assistant's `/config`. When the
-mount is down, `config/` is empty and
-`systemctl --user status homeassistant-config.service` says why.
+Three links point at read-only mounts of Home Assistant's directories:
+
+- `config/`: `/config`, the YAML configuration and `.storage/`.
+- `backup/`: `/backup`, the backup archives. List them to confirm backups
+  ran. Claude Code denies reading them, because each archive contains
+  `secrets.yaml` and `.storage/`.
+- `addon_configs/`: `/addon_configs`, one folder per app.
+
+When a mount is down, its directory is empty.
+`systemctl --user status homeassistant.target` shows why. For a single
+directory, check `homeassistant-mount@<dir>.service`.
 
 Leave `secrets.yaml` and the credential files in `.storage/` unread; Claude
 Code denies them. The rest of `.storage/`, including registries, automation
 traces, and restored state, is readable.
 
-The repository is public. Commit nothing from `config/` and nothing that
-describes the house's devices, automations, or occupancy; keep that in
-`config/` or memory.
+The repository is public. Commit nothing from these directories and nothing
+that describes the house's devices, automations, or occupancy; record that
+in memory.
 
 ## Changing the configuration
 

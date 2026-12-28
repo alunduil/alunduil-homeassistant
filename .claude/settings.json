@@ -20,7 +20,8 @@
       "Read(~/.local/state/homeassistant/config/promtail/**)",
       "Read(~/.local/state/homeassistant/config/zigbee2mqtt/configuration*.yaml)",
       "Read(~/.local/state/homeassistant/config/zigbee2mqtt/coordinator_backup.json*)",
-      "Read(~/.local/state/homeassistant/config/zigbee.db)"
+      "Read(~/.local/state/homeassistant/config/zigbee.db)",
+      "Read(~/.local/state/homeassistant/backup/**)"
     ]
   },
   "hooks": {
@@ -29,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "ln -sfn ~/.local/state/homeassistant/config \"$CLAUDE_PROJECT_DIR/config\""
+            "command": "for d in config backup addon_configs; do ln -sfn ~/.local/state/homeassistant/$d \"$CLAUDE_PROJECT_DIR/$d\"; done"
           }
         ]
       }
