@@ -1,0 +1,8 @@
+---
+# Each entry covers a GitHub feature that actionlint doesn't know yet.
+# Delete an entry once a release supports its feature.
+
+# rhysd/actionlint#682
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
