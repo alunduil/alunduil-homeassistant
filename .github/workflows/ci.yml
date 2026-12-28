@@ -8,8 +8,8 @@ on:
       - main
 
 jobs:
-  # The checks ruleset requires this check by name, so renaming the job
-  # breaks the merge gate.
+  # The checks ruleset requires this check by name. Renaming the job blocks
+  # every merge.
   pre-commit:
     name: Run pre-commit hooks
     runs-on: ubuntu-26.04

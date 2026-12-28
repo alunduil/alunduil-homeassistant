@@ -10,8 +10,8 @@ repos:
       - id: end-of-file-fixer
       - id: mixed-line-ending
         args: ['--fix=lf']
-      # Blueprints use Home Assistant's !input tag, which the safe loader
-      # rejects; --unsafe checks syntax only.
+      # Blueprints use Home Assistant's !input tag, which PyYAML's safe
+      # loader rejects. With --unsafe, check-yaml checks syntax only.
       - id: check-yaml
         args: [--unsafe]
 
