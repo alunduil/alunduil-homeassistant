@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# SessionStart and SessionEnd hook: hold homeassistant-config.service, the
-# read-only mount of Home Assistant's /config, while any workspace session
-# runs, and link it into the checkout as config/.
+# SessionStart and SessionEnd hook: keeps homeassistant-config.service, the
+# read-only mount of Home Assistant's /config, up while any workspace session
+# runs, and links it into the checkout as config/.
 #
-# Every checkout and worktree shares one mount, so each session registers its
-# Claude process under the runtime directory. SessionEnd unregisters it,
-# prunes registrations whose process died without a SessionEnd, and stops the
-# service once none remain.
+# Every checkout and worktree shares the mount, so it stops only when no live
+# Claude process holds a registration. A process that crashed never ran
+# SessionEnd, so its registration doesn't count.
 #
 # Usage: homeassistant-config.sh start|end, with the hook's JSON on stdin.
 
@@ -20,8 +19,8 @@ is_claude() {
   [ "$(cat "/proc/$1/comm" 2>/dev/null)" = claude ]
 }
 
-# The nearest ancestor named claude is the session's process. /clear and
-# --resume keep that process, so it outlives a session_id.
+# Registrations key on the Claude process, not session_id: /clear and
+# --resume end a session but keep the process running.
 claude_pid() {
   local pid=$PPID
   while [ "$pid" -gt 1 ]; do
