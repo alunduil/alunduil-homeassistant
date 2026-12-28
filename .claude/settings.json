@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(~/.local/state/homeassistant/config/secrets.yaml)",
+      "Read(~/.local/state/homeassistant/config/.storage/auth*)",
+      "Read(~/.local/state/homeassistant/config/.storage/application_credentials)",
+      "Read(~/.local/state/homeassistant/config/.storage/cloud)",
+      "Read(~/.local/state/homeassistant/config/.storage/core.config_entries)",
+      "Read(~/.local/state/homeassistant/config/.storage/*.pem)",
+      "Read(~/.local/state/homeassistant/config/.storage/backup)",
+      "Read(~/.local/state/homeassistant/config/.storage/http.auth)",
+      "Read(~/.local/state/homeassistant/config/.storage/google.*)",
+      "Read(~/.local/state/homeassistant/config/.storage/mobile_app)",
+      "Read(~/.local/state/homeassistant/config/.storage/thread.datasets)",
+      "Read(~/.local/state/homeassistant/config/.storage/tapo_control*)",
+      "Read(~/.local/state/homeassistant/config/.storage/xtend_tuya*)",
+      "Read(~/.local/state/homeassistant/config/.cloud/**)",
+      "Read(~/.local/state/homeassistant/config/.matrix.conf)",
+      "Read(~/.local/state/homeassistant/config/promtail/**)",
+      "Read(~/.local/state/homeassistant/config/zigbee2mqtt/configuration*.yaml)",
+      "Read(~/.local/state/homeassistant/config/zigbee2mqtt/coordinator_backup.json*)",
+      "Read(~/.local/state/homeassistant/config/zigbee.db)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "ln -sfn ~/.local/state/homeassistant/config \"$CLAUDE_PROJECT_DIR/config\""
+          }
+        ]
+      }
+    ]
+  }
+}
