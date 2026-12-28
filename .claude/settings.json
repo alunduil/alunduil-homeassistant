@@ -48,17 +48,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/homeassistant-config.sh start"
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/homeassistant-config.sh end"
+            "command": "ln -sfn ~/.local/state/homeassistant/config \"$CLAUDE_PROJECT_DIR/config\""
           }
         ]
       }

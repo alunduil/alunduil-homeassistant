@@ -5,8 +5,8 @@ for reading the live Home Assistant configuration.
 
 ## Live configuration
 
-`config/` links to a read-only mount of Home Assistant's `/config`, which
-the `SessionStart` hook starts. When the mount fails, `config/` is empty and
+`config/` links to a read-only mount of Home Assistant's `/config`. When the
+mount is down, `config/` is empty and
 `systemctl --user status homeassistant-config.service` says why.
 
 Standard layout:
