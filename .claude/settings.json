@@ -20,26 +20,7 @@
       "Read(~/.local/state/homeassistant/config/promtail/**)",
       "Read(~/.local/state/homeassistant/config/zigbee2mqtt/configuration*.yaml)",
       "Read(~/.local/state/homeassistant/config/zigbee2mqtt/coordinator_backup.json*)",
-      "Read(~/.local/state/homeassistant/config/zigbee.db)",
-      "Read(/config/secrets.yaml)",
-      "Read(/config/.storage/auth*)",
-      "Read(/config/.storage/application_credentials)",
-      "Read(/config/.storage/cloud)",
-      "Read(/config/.storage/core.config_entries)",
-      "Read(/config/.storage/*.pem)",
-      "Read(/config/.storage/backup)",
-      "Read(/config/.storage/http.auth)",
-      "Read(/config/.storage/google.*)",
-      "Read(/config/.storage/mobile_app)",
-      "Read(/config/.storage/thread.datasets)",
-      "Read(/config/.storage/tapo_control*)",
-      "Read(/config/.storage/xtend_tuya*)",
-      "Read(/config/.cloud/**)",
-      "Read(/config/.matrix.conf)",
-      "Read(/config/promtail/**)",
-      "Read(/config/zigbee2mqtt/configuration*.yaml)",
-      "Read(/config/zigbee2mqtt/coordinator_backup.json*)",
-      "Read(/config/zigbee.db)"
+      "Read(~/.local/state/homeassistant/config/zigbee.db)"
     ]
   },
   "hooks": {
