@@ -21,9 +21,11 @@ Leave `secrets.yaml` and the credential files in `.storage/` unread; Claude
 Code denies them. The rest of `.storage/`, including registries, automation
 traces, and restored state, is readable.
 
-The repository is public. Commit nothing from these directories and nothing
-that describes the house's devices, automations, or occupancy; record that
-in memory.
+## Public repository
+
+The repository is public. Commit nothing from the mounted directories and
+nothing that describes the house's devices, automations, or occupancy;
+record that in memory.
 
 ## Changing the configuration
 
