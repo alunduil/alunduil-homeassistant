@@ -18,12 +18,10 @@ When a mount is down, its directory is empty.
 directory, check `homeassistant-mount@<dir>.service`.
 
 Leave `secrets.yaml` and the credential files in `.storage/` unread; Claude
-Code denies them. The rest of `.storage/`, including registries, automation
-traces in `trace.saved_traces`, and restored state, is readable.
+Code denies them. The rest of `.storage/` is readable, including registries,
+restored state, and automation traces in `trace.saved_traces`.
 
 ## Choose where to read state, traces, and logs
-
-Each question has one source:
 
 - Entity states: the `home-assistant` MCP server's `GetLiveContext` tool.
   It sees only the entities exposed to Assist.
