@@ -21,7 +21,27 @@
       "Read(~/.local/state/homeassistant/config/zigbee2mqtt/configuration*.yaml)",
       "Read(~/.local/state/homeassistant/config/zigbee2mqtt/coordinator_backup.json*)",
       "Read(~/.local/state/homeassistant/config/zigbee.db)",
-      "Read(~/.local/state/homeassistant/backup/**)"
+      "Read(~/.local/state/homeassistant/backup/**)",
+      "Read(//mnt/homeassistant/config/secrets.yaml)",
+      "Read(//mnt/homeassistant/config/.storage/auth*)",
+      "Read(//mnt/homeassistant/config/.storage/application_credentials)",
+      "Read(//mnt/homeassistant/config/.storage/cloud)",
+      "Read(//mnt/homeassistant/config/.storage/core.config_entries)",
+      "Read(//mnt/homeassistant/config/.storage/*.pem)",
+      "Read(//mnt/homeassistant/config/.storage/backup)",
+      "Read(//mnt/homeassistant/config/.storage/http.auth)",
+      "Read(//mnt/homeassistant/config/.storage/google.*)",
+      "Read(//mnt/homeassistant/config/.storage/mobile_app)",
+      "Read(//mnt/homeassistant/config/.storage/thread.datasets)",
+      "Read(//mnt/homeassistant/config/.storage/tapo_control*)",
+      "Read(//mnt/homeassistant/config/.storage/xtend_tuya*)",
+      "Read(//mnt/homeassistant/config/.cloud/**)",
+      "Read(//mnt/homeassistant/config/.matrix.conf)",
+      "Read(//mnt/homeassistant/config/promtail/**)",
+      "Read(//mnt/homeassistant/config/zigbee2mqtt/configuration*.yaml)",
+      "Read(//mnt/homeassistant/config/zigbee2mqtt/coordinator_backup.json*)",
+      "Read(//mnt/homeassistant/config/zigbee.db)",
+      "Read(//mnt/homeassistant/backup/**)"
     ]
   },
   "hooks": {
