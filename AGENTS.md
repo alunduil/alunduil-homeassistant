@@ -41,9 +41,12 @@ through the File editor app. For each change:
 
 ## Switching a device off
 
-Before asking the operator to switch off or power-cycle a device, ask what
-it powers. Some sockets supply equipment that Home Assistant depends on. Once
-one is off, only someone at the socket can turn it back on.
+Before asking the operator to switch off or power-cycle a device, read its
+labels in `config/.storage/core.device_registry` and `core.entity_registry`.
+Leave a device labelled `critical_power` on; the label's description in
+`core.label_registry` says what switching it off strands. Once such a device
+is off, only someone standing at it can turn it back on. For a device without
+that label, ask what it powers.
 
 ## Recording follow-ups
 
