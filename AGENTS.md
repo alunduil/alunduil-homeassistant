@@ -21,6 +21,20 @@ Leave `secrets.yaml` and the credential files in `.storage/` unread; Claude
 Code denies them. The rest of `.storage/`, including registries, automation
 traces, and restored state, is readable.
 
+## Reading the running system
+
+Each question has one source:
+
+- Entity states: the `home-assistant` MCP server's `GetLiveContext` tool.
+  It sees only the entities exposed to Assist.
+- Configuration, registries, and automation traces: `config/`. Traces are in
+  `config/.storage/trace.saved_traces`.
+- Logs: `gcx`, which queries Grafana Cloud.
+
+The MCP server's Read-only option removes every tool that changes Home
+Assistant. `.claude/settings.json` denies those tools again by name pattern,
+in case the option is switched off.
+
 ## Keeping the house private
 
 The repository is public. Commit nothing from the mounted directories and
