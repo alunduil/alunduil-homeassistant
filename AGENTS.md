@@ -19,21 +19,19 @@ directory, check `homeassistant-mount@<dir>.service`.
 
 Leave `secrets.yaml` and the credential files in `.storage/` unread; Claude
 Code denies them. The rest of `.storage/`, including registries, automation
-traces, and restored state, is readable.
+traces in `trace.saved_traces`, and restored state, is readable.
 
-## Reading the running system
+## Choose where to read state, traces, and logs
 
 Each question has one source:
 
 - Entity states: the `home-assistant` MCP server's `GetLiveContext` tool.
   It sees only the entities exposed to Assist.
-- Configuration, registries, and automation traces: `config/`. Traces are in
-  `config/.storage/trace.saved_traces`.
+- Configuration, registries, and traces: `config/`.
 - Logs: `gcx`, which queries Grafana Cloud.
 
-The MCP server's Read-only option removes every tool that changes Home
-Assistant. `.claude/settings.json` denies those tools again by name pattern,
-in case the option is switched off.
+The MCP server's Read-only option hides every tool that changes Home
+Assistant.
 
 ## Keeping the house private
 
