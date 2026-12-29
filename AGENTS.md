@@ -21,9 +21,11 @@ Leave `secrets.yaml` and the credential files in `.storage/` unread; Claude
 Code denies them. The rest of `.storage/`, including registries, automation
 traces, and restored state, is readable.
 
-The repository is public. Commit nothing from these directories and nothing
-that describes the house's devices, automations, or occupancy; record that
-in memory.
+## Keeping the house private
+
+The repository is public. Commit nothing from the mounted directories and
+nothing that describes the house's devices, automations, or occupancy.
+Record those details in memory instead.
 
 ## Changing the configuration
 
@@ -36,3 +38,21 @@ through the File editor app. For each change:
    it needs a restart.
 3. Give the check that confirms it, such as an entity state or an automation
    trace.
+
+## Switching a device off
+
+Before asking the operator to switch off or power-cycle a device, read its
+labels in `config/.storage/core.device_registry` and `core.entity_registry`.
+Leave a device labelled `critical_power` on; the label's description in
+`core.label_registry` says what switching it off strands. Once such a device
+is off, only someone standing at it can turn it back on. For a device without
+that label, ask what it powers.
+
+## Recording follow-ups
+
+- File code changes and verifications, such as firmware checks and error
+  follow-ups, as issues in this repository. Issues are public too, so
+  describe devices by category.
+- When a verification can't start before a date, add a
+  `Blocked until: YYYY-MM-DD` line to its body.
+- Put personal tasks and tasks for a Todoist project in Todoist.
