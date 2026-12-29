@@ -36,3 +36,17 @@ through the File editor app. For each change:
    it needs a restart.
 3. Give the check that confirms it, such as an entity state or an automation
    trace.
+
+## Switching devices
+
+Before asking the operator to switch, power-cycle, or test a device, ask
+what it powers. Some sockets power equipment Home Assistant depends on, and
+once they're off, nothing remote turns them back on.
+
+## Tracking follow-ups
+
+File code changes and verifications, such as firmware checks and error
+follow-ups, as issues in this repository, describing devices by category.
+Give a verification that waits for a date a `Blocked until: YYYY-MM-DD` line
+in its body. Todoist holds personal tasks and tasks that belong to a Todoist
+project.
