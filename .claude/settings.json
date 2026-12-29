@@ -21,7 +21,14 @@
       "Read(/config/zigbee2mqtt/configuration*.yaml)",
       "Read(/config/zigbee2mqtt/coordinator_backup.json*)",
       "Read(/config/zigbee.db)",
-      "Read(/backup/**)"
+      "Read(/backup/**)",
+      "Read(~/.claude/.credentials.json)",
+      "mcp__home-assistant__*__Hass*",
+      "mcp__home-assistant__assist_satellite__*",
+      "mcp__home-assistant__intent__schedule_command",
+      "mcp__home-assistant__intent_script__*",
+      "mcp__home-assistant__media_player__play_media",
+      "mcp__home-assistant__script__*"
     ]
   },
   "hooks": {
