@@ -25,6 +25,10 @@ restored state, and automation traces in `trace.saved_traces`.
 
 - Entity states: the `home-assistant` MCP server's `GetLiveContext` tool.
   It sees only the entities exposed to Assist.
+- Entity state history: the recorder database `config/home-assistant_v2.db`.
+  Open it with Python's `sqlite3` module and the `mode=ro&immutable=1` URI
+  parameters, because the mount is read-only. That connection misses writes
+  still in the write-ahead log, so the newest state changes may be absent.
 - Configuration, registries, and traces: `config/`.
 - Logs: `gcx`, which queries Grafana Cloud.
 
@@ -57,6 +61,19 @@ Leave a device labelled `critical_power` on; the label's description in
 `core.label_registry` says what switching it off strands. Once such a device
 is off, only someone standing at it can turn it back on. For a device without
 that label, ask what it powers.
+
+## Diagnosing an unavailable device
+
+Before reporting an unavailable device as faulty, find the socket that powers
+it. The Energy dashboard can record that socket as an upstream device. In
+`config/.storage/energy`, find the entry for the device's energy sensor, then
+follow its upstream entries until one belongs to a socket. Map each entry's
+sensor to its device through `config/.storage/core.entity_registry`. When the
+device has no energy sensor, or its upstream entries reach no socket, ask the
+operator which socket powers it. If Home Assistant controls that socket, read
+its state history to see whether the socket was off while the device was
+unavailable; otherwise ask the operator. A device on a switched socket goes
+unavailable whenever that socket is off.
 
 ## Recording follow-ups
 
