@@ -65,10 +65,10 @@ that label, ask what it powers.
 ## Diagnosing an unavailable device
 
 Before reporting an unavailable device as faulty, ask the operator which
-socket powers it; Home Assistant doesn't record this. Then read that socket's
-state history to see whether the socket was off while the device was
-unavailable. A device on a switched socket goes unavailable whenever that
-socket is off.
+socket powers it; Home Assistant doesn't record this. If Home Assistant
+controls that socket, read its state history to see whether the socket was off
+while the device was unavailable; otherwise ask the operator. A device on a
+switched socket goes unavailable whenever that socket is off.
 
 ## Recording follow-ups
 
