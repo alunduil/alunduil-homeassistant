@@ -26,8 +26,9 @@ restored state, and automation traces in `trace.saved_traces`.
 - Entity states: the `home-assistant` MCP server's `GetLiveContext` tool.
   It sees only the entities exposed to Assist.
 - Entity state history: the recorder database `config/home-assistant_v2.db`.
-  Open it with SQLite's `mode=ro&immutable=1` URI parameters, because the
-  mount is read-only. It then misses writes still in the write-ahead log.
+  Open it with Python's `sqlite3` module and the `mode=ro&immutable=1` URI
+  parameters, because the mount is read-only. That connection misses writes
+  still in the write-ahead log, so the newest state changes may be absent.
 - Configuration, registries, and traces: `config/`.
 - Logs: `gcx`, which queries Grafana Cloud.
 
@@ -63,10 +64,11 @@ that label, ask what it powers.
 
 ## Diagnosing an unavailable device
 
-Before reporting a device's unavailability as a fault, check whether the
-socket feeding it was off while the device was unavailable. A device on a
-switched socket goes unavailable whenever that socket is off. Home Assistant
-doesn't record which socket feeds a device, so ask the operator.
+Before reporting an unavailable device as faulty, ask the operator which
+socket powers it; Home Assistant doesn't record this. Then read that socket's
+state history to see whether the socket was off while the device was
+unavailable. A device on a switched socket goes unavailable whenever that
+socket is off.
 
 ## Recording follow-ups
 
