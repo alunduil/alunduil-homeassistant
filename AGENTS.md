@@ -65,15 +65,15 @@ that label, ask what it powers.
 ## Diagnosing an unavailable device
 
 Before reporting an unavailable device as faulty, find the socket that powers
-it. The Energy dashboard can record that socket as an upstream device: in
+it. The Energy dashboard can record that socket as an upstream device. In
 `config/.storage/energy`, find the entry for the device's energy sensor, then
-follow its upstream sensors until one belongs to a socket. Map each sensor to
-its device through `config/.storage/core.entity_registry`. When the device has
-no energy sensor or no upstream sensor, ask the operator which socket powers
-it. If Home Assistant controls that socket, read its state history to see
-whether the socket was off while the device was unavailable; otherwise ask the
-operator. A device on a switched socket goes unavailable whenever that socket
-is off.
+follow its upstream entries until one belongs to a socket. Map each entry's
+sensor to its device through `config/.storage/core.entity_registry`. When the
+device has no energy sensor, or its upstream entries reach no socket, ask the
+operator which socket powers it. If Home Assistant controls that socket, read
+its state history to see whether the socket was off while the device was
+unavailable; otherwise ask the operator. A device on a switched socket goes
+unavailable whenever that socket is off.
 
 ## Recording follow-ups
 
