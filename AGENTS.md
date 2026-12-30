@@ -58,6 +58,13 @@ Leave a device labelled `critical_power` on; the label's description in
 is off, only someone standing at it can turn it back on. For a device without
 that label, ask what it powers.
 
+## Diagnosing an unavailable device
+
+Before reporting a device's unavailability as a fault, check whether the
+socket feeding it was off over the same period. A device on a switched socket
+goes unavailable whenever that socket is off. When the configuration doesn't
+show which socket feeds a device, ask the operator.
+
 ## Recording follow-ups
 
 - File code changes and verifications, such as firmware checks and error
