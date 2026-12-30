@@ -64,8 +64,10 @@ that label, ask what it powers.
 
 ## Diagnosing an unavailable device
 
-Before reporting an unavailable device as faulty, ask the operator which
-socket powers it; Home Assistant doesn't record this. If Home Assistant
+Before reporting an unavailable device as faulty, find the socket that powers
+it. Read the device's upstream device among the Energy dashboard's individual
+devices, in `config/.storage/energy`; when it has none, ask the operator. If
+Home Assistant
 controls that socket, read its state history to see whether the socket was off
 while the device was unavailable; otherwise ask the operator. A device on a
 switched socket goes unavailable whenever that socket is off.
