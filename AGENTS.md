@@ -39,16 +39,18 @@ Record those details in memory instead.
 
 ## Changing the configuration
 
-The mount is read-only, and the operator applies every change by hand. Give
+`config/` is read-only, and the operator applies every change by hand. Give
 each change as steps in the Home Assistant UI. Where the UI has a YAML
 editor, as automations and scripts do, give YAML to paste there. Use the File
-editor app only for files the UI can't change. For each change:
+editor app only for configuration the UI can't change. For each change:
 
-1. Name the UI page or file, quote the YAML to replace with enough context to
-   find it, and give the replacement.
-2. Name the reload that applies it, from Developer tools > YAML, or say that
-   it needs a restart.
-3. Give the check that confirms it, such as an entity state or an automation
+1. Name the UI page by its menu path, such as Settings > Automations &
+   scenes, or name the file.
+2. Give the UI steps. For YAML, quote the YAML to replace with enough context
+   to find it, and give the replacement.
+3. Say whether saving applies it. Otherwise, name the reload from Developer
+   tools > YAML, or say that it needs a restart.
+4. Give the check that confirms it, such as an entity state or an automation
    trace.
 
 ## Switching a device off
