@@ -49,8 +49,8 @@ blueprint:
           unit_of_measurement: lx
     illuminance_target:
       name: 'Illuminance "Off" Target'
-      # Set this above Illuminance Threshold plus the light these lights add at
-      # the sensor, or the automation switches them off and back on in a loop.
+      # Set this above Illuminance Threshold plus the illuminance these lights add
+      # at the sensor, or the automation switches them off and back on in a loop.
       default: 40
       selector:
         number:
