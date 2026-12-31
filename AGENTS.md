@@ -3,6 +3,15 @@
 Home Assistant automation blueprints under `blueprints/`, plus a workspace
 for reading the live Home Assistant configuration.
 
+## Blueprints
+
+`blueprints/<domain>/<file>.yaml` holds blueprints shared for anyone to
+import. The live configuration imports each one from its URL on `main`.
+Home Assistant saves a blueprint imported from GitHub as
+`<account>/<file>.yaml`, whatever folder it sits in, so keep a file's
+name when changing it. After a change merges, apply it to the live
+configuration with Re-import on the blueprint's menu.
+
 ## Live configuration
 
 Three links point at read-only mounts of Home Assistant's directories:
