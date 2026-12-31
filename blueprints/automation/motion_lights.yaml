@@ -1,157 +1,137 @@
 ---
 blueprint:
-  name: Motion Lights
-  description: |
-    Motion activated lights that dim after the sun sets.
+  name: Smart Motion Adaptive Lights (Direct Call)
+  description: Motion-activated lights using direct light.turn_on for snappier response.
   domain: automation
   input:
     motion_sensor:
-      name: "Motion Sensor"
-      description: "The sensor which triggers the lights."
+      name: Motion Sensor
       selector:
         entity:
           domain: binary_sensor
           device_class: motion
-    luminance_sensor:
-      name: "Luminance Sensor"
-      description: "The sensor which confirms if the room is lit."
+    light_target:
+      name: Light(s) to Control
+      selector:
+        target:
+          entity:
+            domain: light
+    light_off_delay:
+      name: Turn-Off Delay
+      default: 180
+      selector:
+        number:
+          min: 0
+          max: 3600
+          unit_of_measurement: seconds
+    transition_time:
+      name: Transition Time
+      description: Fade-out time when lights turn off.
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 60
+          unit_of_measurement: seconds
+    illuminance_sensor:
+      name: (Optional) Illuminance Sensor
+      default:
       selector:
         entity:
           domain: sensor
-          device_class: illuminance
-
-    minimum_luminance:
-      name: "Luminance"
-      description: "The luminance under which the motion lights will tun on."
+    illuminance_threshold:
+      name: Illuminance Threshold
+      default: 25
       selector:
         number:
           min: 0
           max: 1000
-          unit_of_measurement: Lux
-          mode: box
-
-    lights_off:
-      name: "Lights to Turn Off"
-      selector:
-        entity:
-          domain: light
-    light_off_delay:
-      name: "Off Delay"
-      description: "Time to wait before turning the lights off after motion clears."
-      selector:
-        duration:
-    light_off_transition:
-      name: "Off Transition"
-      description: "Time to transition the light to off."
+          unit_of_measurement: lx
+    illuminance_target:
+      name: 'Illuminance "Off" Target'
+      # Set this above Illuminance Threshold plus the illuminance these lights add
+      # at the sensor, or the automation switches them off and back on in a loop.
+      default: 40
       selector:
         number:
           min: 0
-          max: 86400
-          unit_of_measurement: Seconds
-          mode: box
+          max: 1000
+          unit_of_measurement: lx
+    disable_switch:
+      name: (Optional) "Do Not Disturb" Switch
+      default: ''
+      selector:
+        entity:
+          domain:
+            - input_boolean
+            - binary_sensor
 
-    relax_time_after_sunset:
-      name: "Relax Time"
-      description: "This is the time you want the relax scene to start as number of minutes after sunset."
-      selector:
-        text:
-    bedtime:
-      name: "Bedtime"
-      description: "When you would like nightlights to start."
-      selector:
-        time:
-    wake_time:
-      name: "Wake-up Time"
-      description: "When nightlights stop."
-      selector:
-        time:
-
-    relax_scenes:
-      name: "Relax Scenes"
-      description: "Hue scenes to use in the evening."
-      selector:
-        target:
-          entity:
-            integration: hue
-            domain: scene
-    bright_scenes:
-      name: "Bright Scenes"
-      description: "Hue scenes to use during the day."
-      selector:
-        target:
-          entity:
-            integration: hue
-            domain: scene
-    night_scenes:
-      name: "Night Scenes"
-      description: "Hue scenes to use for night lights."
-      selector:
-        target:
-          entity:
-            integration: hue
-            domain: scene
-
-trigger:
-  - platform: state
-    entity_id: !input motion_sensor
-    for:
-      hours: 0
-      minutes: 0
-      seconds: 0
-
-condition: []
-
-action:
-  choose:
-    - conditions:
-        - condition: state
-          entity_id: !input motion_sensor
-          state: 'off'
-          for:
-            hours: 0
-            minutes: 0
-            seconds: 0
-        - condition: state
-          entity_id: !input lights_off
-          state: 'on'
-      sequence:
-        - delay: !input light_off_delay
-        - service: light.turn_off
-          data:
-            transition: !input light_off_transition
-          target:
-            entity_id: !input lights_off
-    - conditions:
-        - condition: numeric_state
-          entity_id: !input luminance_sensor
-          below: !input minimum_luminance
-      sequence:
-        - choose:
-            - conditions:
-                - condition: not
-                  conditions:
-                    - condition: time
-                      after: !input bedtime
-                - condition: sun
-                  after: sunset
-                  after_offset: !input relax_time_after_sunset
-              sequence:
-                - service: hue.activate_scene
-                  data: {}
-                  target: !input relax_scenes
-            - conditions:
-                - condition: time
-                  after: !input wake_time
-                - condition: time
-                  before: !input bedtime
-              sequence:
-                - service: hue.activate_scene
-                  data: {}
-                  target: !input bright_scenes
-          default:
-            - service: hue.activate_scene
-              data: {}
-              target: !input night_scenes
-  default: []
+variables:
+  disable_switch: !input disable_switch
+  illuminance_sensor: !input illuminance_sensor
+  illuminance_threshold: !input illuminance_threshold
 
 mode: restart
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input motion_sensor
+    to: 'on'
+    id: motion_on
+  - trigger: state
+    entity_id: !input motion_sensor
+    to: 'off'
+    for: !input light_off_delay
+    id: motion_off
+  - trigger: numeric_state
+    entity_id: !input illuminance_sensor
+    above: !input illuminance_target
+    id: illuminance_bright
+  - trigger: numeric_state
+    entity_id: !input illuminance_sensor
+    below: !input illuminance_threshold
+    id: illuminance_dark
+
+conditions:
+  - condition: template
+    value_template: "{{ disable_switch == '' or is_state(disable_switch, 'off') }}"
+
+actions:
+  - choose:
+      - conditions:
+          - condition: or
+            conditions:
+              - condition: trigger
+                id: motion_off
+              - condition: trigger
+                id: illuminance_bright
+        sequence:
+          - action: light.turn_off
+            target: !input light_target
+            data:
+              transition: !input transition_time
+
+      - conditions:
+          - condition: or
+            conditions:
+              - alias: "Motion detected while dark"
+                condition: and
+                conditions:
+                  - condition: trigger
+                    id: motion_on
+                  - condition: template
+                    value_template: >-
+                      {{ illuminance_sensor == none
+                         or states(illuminance_sensor) | float(0) < illuminance_threshold | float(0) }}
+              - alias: "Got dark while motion active"
+                condition: and
+                conditions:
+                  - condition: trigger
+                    id: illuminance_dark
+                  - condition: state
+                    entity_id: !input motion_sensor
+                    state: 'on'
+        sequence:
+          - action: light.turn_on
+            target: !input light_target

@@ -1,0 +1,51 @@
+---
+blueprint:
+  name: Generic Button Toggle (Direct On / Controlled Off)
+  description: >-
+    Toggles lights. Turn-on is handled by Adaptive Lighting "Take Over." Turn-off uses the specified transition to
+    maintain your current fade-out behavior.
+  domain: automation
+  input:
+    light_target:
+      name: Light(s) to Control
+      selector:
+        target:
+          entity:
+            domain: light
+    press_action_toggle:
+      name: Press Action
+      selector:
+        trigger: {}
+    transition_time:
+      name: Transition Time
+      description: Used specifically for the fade-out when turning lights off.
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 60
+          unit_of_measurement: seconds
+
+mode: single
+max_exceeded: silent
+
+triggers:
+  - triggers: !input press_action_toggle
+
+actions:
+  - variables:
+      target: !input light_target
+      is_light_on: "{{ expand(target.entity_id) | selectattr('state', 'eq', 'on') | list | count > 0 }}"
+
+  - if:
+      - condition: template
+        value_template: "{{ is_light_on }}"
+    then:
+      - action: light.turn_off
+        target: !input light_target
+        data:
+          transition: !input transition_time
+    else:
+      # No transition here: Adaptive Lighting fades the lights in over its initial_transition time.
+      - action: light.turn_on
+        target: !input light_target
