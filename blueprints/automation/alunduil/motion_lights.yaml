@@ -1,0 +1,137 @@
+---
+blueprint:
+  name: Smart Motion Adaptive Lights (Direct Call)
+  description: Motion-activated lights using direct light.turn_on for snappier response.
+  domain: automation
+  input:
+    motion_sensor:
+      name: Motion Sensor
+      selector:
+        entity:
+          domain: binary_sensor
+          device_class: motion
+    light_target:
+      name: Light(s) to Control
+      selector:
+        target:
+          entity:
+            domain: light
+    light_off_delay:
+      name: Turn-Off Delay
+      default: 180
+      selector:
+        number:
+          min: 0
+          max: 3600
+          unit_of_measurement: seconds
+    transition_time:
+      name: Transition Time
+      description: Fade-out time when lights turn off.
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 60
+          unit_of_measurement: seconds
+    illuminance_sensor:
+      name: (Optional) Illuminance Sensor
+      default:
+      selector:
+        entity:
+          domain: sensor
+    illuminance_threshold:
+      name: Illuminance Threshold
+      default: 25
+      selector:
+        number:
+          min: 0
+          max: 1000
+          unit_of_measurement: lx
+    illuminance_target:
+      name: 'Illuminance "Off" Target'
+      # Set this above the threshold plus the lights' own contribution at the
+      # sensor, or the lights switch themselves off and back on.
+      default: 40
+      selector:
+        number:
+          min: 0
+          max: 1000
+          unit_of_measurement: lx
+    disable_switch:
+      name: (Optional) "Do Not Disturb" Switch
+      default: ''
+      selector:
+        entity:
+          domain:
+            - input_boolean
+            - binary_sensor
+
+variables:
+  disable_switch: !input disable_switch
+  illuminance_sensor: !input illuminance_sensor
+  illuminance_threshold: !input illuminance_threshold
+
+mode: restart
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input motion_sensor
+    to: 'on'
+    id: motion_on
+  - trigger: state
+    entity_id: !input motion_sensor
+    to: 'off'
+    for: !input light_off_delay
+    id: motion_off
+  - trigger: numeric_state
+    entity_id: !input illuminance_sensor
+    above: !input illuminance_target
+    id: illuminance_bright
+  - trigger: numeric_state
+    entity_id: !input illuminance_sensor
+    below: !input illuminance_threshold
+    id: illuminance_dark
+
+conditions:
+  - condition: template
+    value_template: "{{ disable_switch == '' or is_state(disable_switch, 'off') }}"
+
+actions:
+  - choose:
+      - conditions:
+          - condition: or
+            conditions:
+              - condition: trigger
+                id: motion_off
+              - condition: trigger
+                id: illuminance_bright
+        sequence:
+          - action: light.turn_off
+            target: !input light_target
+            data:
+              transition: !input transition_time
+
+      - conditions:
+          - condition: or
+            conditions:
+              - alias: "Motion detected while dark"
+                condition: and
+                conditions:
+                  - condition: trigger
+                    id: motion_on
+                  - condition: template
+                    value_template: >-
+                      {{ illuminance_sensor == none
+                         or states(illuminance_sensor) | float(0) < illuminance_threshold | float(0) }}
+              - alias: "Got dark while motion active"
+                condition: and
+                conditions:
+                  - condition: trigger
+                    id: illuminance_dark
+                  - condition: state
+                    entity_id: !input motion_sensor
+                    state: 'on'
+        sequence:
+          - action: light.turn_on
+            target: !input light_target
