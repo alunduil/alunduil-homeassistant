@@ -46,6 +46,6 @@ actions:
         data:
           transition: !input transition_time
     else:
-      # Adaptive Lighting takes over using its "Initial Transition" setting.
+      # No transition here: Adaptive Lighting fades the lights in over its "Initial Transition" time.
       - action: light.turn_on
         target: !input light_target
