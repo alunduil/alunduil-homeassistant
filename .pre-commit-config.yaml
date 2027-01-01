@@ -38,7 +38,7 @@ repos:
         name: test scripts
         entry: pytest scripts
         language: python
-        # Keep pyyaml at the version scripts/find-leaked-credentials.py pins.
+        # Keep this pyyaml pin equal to the one in scripts/find-leaked-credentials.py.
         additional_dependencies: [pytest==9.2.0, pyyaml==6.0.5]
         files: ^scripts/
         pass_filenames: false

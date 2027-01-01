@@ -52,7 +52,7 @@ def leaves(node, path=()):
             yield from leaves(value, (*path, "[]"))
 
 
-def is_secret_like(value):
+def is_searchable(value):
     return len(value) >= MIN_LENGTH and not value.startswith("!secret")
 
 
@@ -83,7 +83,8 @@ def zigbee2mqtt(config):
 
 
 def network_key_patterns(config):
-    """Match the Zigbee network key as a YAML list of integers or as hex."""
+    """Match the Zigbee network key, stored as a list of integers, in the
+    forms a transcript shows it: a list of decimal integers, or hex."""
     data = load_yaml(config / "zigbee2mqtt" / "configuration.yaml")
     key = (data.get("advanced") or {}).get("network_key")
     try:
@@ -118,10 +119,12 @@ def value_files(pairs):
 
 
 def needles(name, value):
-    """A value raw, quoted as YAML, and escaped once or twice as JSON.
+    """The forms of a value to search for: raw, quoted as YAML, and escaped
+    once or twice as JSON.
 
-    Reading a JSON file such as core.config_entries puts its already
-    escaped text inside a transcript's JSON, escaping it a second time.
+    When Claude reads a JSON file such as core.config_entries, the transcript
+    stores the file's already escaped text as a JSON string, escaping it a
+    second time.
     """
     once = json.dumps(value)[1:-1]
     twice = json.dumps(once)[1:-1]
@@ -157,12 +160,12 @@ def main():
     sources = [secrets_yaml, config_entries, zigbee2mqtt]
     for source in sources:
         for name, value in source(args.config):
-            if is_secret_like(value):
+            if is_searchable(value):
                 literals += needles(name, value)
             else:
                 skipped.add(name)
     for name, value in value_files(args.value_file):
-        if is_secret_like(value):
+        if is_searchable(value):
             literals += needles(name, value)
         else:
             skipped.add(name)
