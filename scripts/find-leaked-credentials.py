@@ -18,36 +18,53 @@ from pathlib import Path
 
 import yaml
 
-CREDENTIAL_KEY = re.compile(r"(?i)token|password|passwd|secret|api_?key|credential")
+CREDENTIAL_KEY = re.compile(
+    r"(?i)token|passw|secret|api_?key|credential|passkey|bindkey"
+    r"|(^|_)(private|encryption|local|access|noise)_(key|psk)$|(^|_)(psk|pin)$"
+)
 MIN_LENGTH = 8
 
 
+def scalars(value):
+    """The strings a credential value holds, as the file spells them."""
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, int) and not isinstance(value, bool):
+        return [str(value)]
+    if isinstance(value, list):
+        return [s for item in value for s in scalars(item)]
+    return []
+
+
 def leaves(node, path=()):
-    """Yield (path, value) for each string whose own key names a credential."""
+    """Yield (path, value) for each scalar whose own key names a credential."""
     if isinstance(node, dict):
         for key, value in node.items():
-            if isinstance(value, str) and CREDENTIAL_KEY.search(str(key)):
-                yield ".".join((*path, str(key))), value
-            else:
-                yield from leaves(value, (*path, str(key)))
+            where = (*path, str(key))
+            found = scalars(value) if CREDENTIAL_KEY.search(str(key)) else []
+            for scalar in found:
+                yield ".".join(where), scalar
+            if not found:
+                yield from leaves(value, where)
     elif isinstance(node, list):
         for value in node:
             yield from leaves(value, (*path, "[]"))
 
 
 def is_secret_like(value):
-    return (
-        len(value) >= MIN_LENGTH
-        and not value.startswith("!")
-        and not re.search(r"\s", value)
-    )
+    return len(value) >= MIN_LENGTH and not value.startswith("!secret")
+
+
+def load_yaml(path):
+    # BaseLoader keeps every scalar as the text the file holds, so 00012345
+    # stays that string rather than becoming the octal int 5349.
+    return yaml.load(path.read_text(), Loader=yaml.BaseLoader) or {}
 
 
 def secrets_yaml(config):
-    data = yaml.safe_load((config / "secrets.yaml").read_text()) or {}
-    for key, value in data.items():
-        if value is not None:
-            yield f"secrets.yaml:{key}", str(value)
+    for key, value in load_yaml(config / "secrets.yaml").items():
+        for scalar in scalars(value):
+            yield f"secrets.yaml:{key}", scalar
 
 
 def config_entries(config):
@@ -59,21 +76,27 @@ def config_entries(config):
 
 
 def zigbee2mqtt(config):
-    data = yaml.safe_load((config / "zigbee2mqtt" / "configuration.yaml").read_text())
+    data = load_yaml(config / "zigbee2mqtt" / "configuration.yaml")
     for where, value in leaves(data):
         yield f"zigbee2mqtt:{where}", value
 
 
 def network_key_patterns(config):
     """Match the Zigbee network key as a YAML list of integers or as hex."""
-    data = yaml.safe_load((config / "zigbee2mqtt" / "configuration.yaml").read_text())
+    data = load_yaml(config / "zigbee2mqtt" / "configuration.yaml")
     key = (data.get("advanced") or {}).get("network_key")
-    if not isinstance(key, list) or not all(isinstance(b, int) for b in key):
+    try:
+        key = [int(b) for b in key]
+    except (TypeError, ValueError):
+        print("network key not searched: not a list of integers", file=sys.stderr)
         return []
-    # Between integers: commas, spaces, list dashes, and the "\n" escapes a
-    # block list carries inside a JSON transcript line.
-    decimal = rb"[\s,\-\[\]\\n]{1,24}".join(str(b).encode() for b in key)
-    hexa = rb"[\s,:\-]{0,3}".join(rb"(?:0x)?%02x" % b for b in key)
+    # Between integers: any run of non-digits, such as list punctuation and
+    # the "\n" escapes of a JSON transcript line, optionally followed by the
+    # line number that cat -n ("12\t") or grep -n ("12:") prints.
+    decimal = rb"\D{1,24}(?:\d{1,6}(?:\\t|:)\D{0,24})?".join(
+        str(b).encode() for b in key
+    )
+    hexa = rb"(?:[\s,:\-]|\\[nrt]){0,8}".join(rb"(?:0x)?%02x" % b for b in key)
     return [
         (
             "zigbee2mqtt:advanced.network_key",
@@ -93,9 +116,15 @@ def value_files(pairs):
 
 
 def needles(name, value):
-    """A value as it appears raw and as JSON escapes it inside a transcript."""
-    forms = {value.encode(), json.dumps(value)[1:-1].encode()}
-    return [(name, form) for form in forms]
+    """A value raw, quoted as YAML, and escaped once or twice as JSON.
+
+    Reading a JSON file such as core.config_entries puts its already
+    escaped text inside a transcript's JSON, escaping it a second time.
+    """
+    once = json.dumps(value)[1:-1]
+    twice = json.dumps(once)[1:-1]
+    forms = {value, value.replace("'", "''"), once, twice}
+    return [(name, form.encode()) for form in forms]
 
 
 def main():
@@ -131,7 +160,10 @@ def main():
             else:
                 skipped.add(name)
     for name, value in value_files(args.value_file):
-        literals += needles(name, value)
+        if is_secret_like(value):
+            literals += needles(name, value)
+        else:
+            skipped.add(name)
     patterns = network_key_patterns(args.config)
 
     files = []
@@ -159,8 +191,8 @@ def main():
     names = {name for name, _ in literals} | {name for name, _ in patterns}
     print(
         f"{len(found)} matches; searched {len(files)} files for "
-        f"{len(names)} credentials; skipped {len(skipped)} values too short "
-        f"or not secret-like",
+        f"{len(names)} credentials; skipped {len(skipped)} values shorter "
+        f"than {MIN_LENGTH} characters or referring to secrets.yaml",
         file=sys.stderr,
     )
 
