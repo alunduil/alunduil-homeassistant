@@ -38,10 +38,10 @@ def scalars(value):
 
 
 def credential_leaves(node, path=()):
-    """Yield (key path, value) for each scalar under a key that names a
+    """Yield (key path, value) for each scalar whose own key names a
     credential, including each scalar in a list under such a key. The search
     goes into every nested mapping, including one under a credential key, and
-    yields only scalars under keys that name a credential."""
+    yields a scalar only when its own key names a credential."""
     if isinstance(node, dict):
         for key, value in node.items():
             where = (*path, str(key))
@@ -86,9 +86,10 @@ def zigbee2mqtt(config):
 
 
 def network_key_patterns(config):
-    """Return patterns that match the Zigbee network key written as decimal
-    integers or as hex bytes. The Zigbee2MQTT configuration normally stores
-    the key as a list of integers."""
+    """Return (name, pattern) pairs that match the Zigbee network key written
+    as decimal integers or as hex bytes. The Zigbee2MQTT configuration
+    normally stores the key as a list of integers; for any other value,
+    return an empty list."""
     data = load_yaml(config / "zigbee2mqtt" / "configuration.yaml")
     key = (data.get("advanced") or {}).get("network_key")
     try:

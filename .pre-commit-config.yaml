@@ -38,7 +38,8 @@ repos:
         name: Test find-leaked-credentials.py
         entry: pytest scripts
         language: python
-        # Keep this pyyaml pin equal to the one in scripts/find-leaked-credentials.py.
+        # Pin the PyYAML version scripts/find-leaked-credentials.py pins, so
+        # the test runs the version the operator runs.
         additional_dependencies: [pytest==9.2.0, pyyaml==6.0.5]
         files: ^scripts/
         pass_filenames: false
