@@ -200,6 +200,10 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+    except OSError as error:
+        print(f"failed: {type(error).__name__}: {error.filename}", file=sys.stderr)
+        sys.exit(1)
+    # Any other error's message can quote the value it failed on.
     except Exception as error:  # noqa: BLE001
         print(f"failed: {type(error).__name__}", file=sys.stderr)
         sys.exit(1)
