@@ -40,8 +40,9 @@ def scalars(value):
 def credential_leaves(node, path=()):
     """Yield (key path, value) for each scalar whose own key names a
     credential, including each scalar in a list under such a key. The search
-    goes into every nested mapping, including one under a credential key, and
-    yields a scalar only when its own key names a credential."""
+    goes into every nested mapping, including one under a credential key whose
+    value holds no scalar, and yields a scalar only when its own key names a
+    credential."""
     if isinstance(node, dict):
         for key, value in node.items():
             where = (*path, str(key))

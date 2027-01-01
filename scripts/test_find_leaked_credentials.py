@@ -99,7 +99,7 @@ def test_network_key_forms(config, tmp_path, form):
     }
 
 
-def test_network_key_in_raw_tool_result(config, tmp_path):
+def test_network_key_in_unescaped_tool_result(config, tmp_path):
     transcripts = tmp_path / "t"
     transcripts.mkdir()
     (transcripts / "out.txt").write_text(NETWORK_KEY_FORMS["cat-n"])
@@ -133,7 +133,7 @@ def test_values_in_each_form_and_location(config, tmp_path):
     } <= found
 
 
-def test_no_match_on_short_or_non_credential_values(config, tmp_path):
+def test_no_match_without_a_full_credential_value(config, tmp_path):
     transcripts = tmp_path / "t"
     transcripts.mkdir()
     (transcripts / "clean.jsonl").write_text(
@@ -144,7 +144,7 @@ def test_no_match_on_short_or_non_credential_values(config, tmp_path):
     assert result.stdout == ""
 
 
-def test_output_holds_no_value(config, tmp_path):
+def test_output_holds_no_credential_value(config, tmp_path):
     transcripts = tmp_path / "t"
     transcripts.mkdir()
     everything = [
