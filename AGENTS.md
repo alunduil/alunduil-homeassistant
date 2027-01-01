@@ -33,10 +33,10 @@ restored state, and automation traces in `trace.saved_traces`.
 ## Finding credentials in transcripts
 
 `scripts/find-leaked-credentials.py` reports which Home Assistant
-credentials appear in Claude transcripts, by name and path only. It reads
-the files `permissions.deny` names, so the operator runs it:
-`! scripts/find-leaked-credentials.py`. It finds only values still stored,
-so run it before removing or rotating a credential.
+credentials appear in Claude transcripts, by the credential's name and the
+file's path. It reads files that `permissions.deny` blocks, so ask the
+operator to run it: `! scripts/find-leaked-credentials.py`. It finds only
+values still stored, so run it before removing or rotating a credential.
 
 ## Choose where to read state, traces, and logs
 

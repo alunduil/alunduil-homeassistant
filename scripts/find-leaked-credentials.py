@@ -6,8 +6,8 @@
 """Report which Home Assistant credentials appear in Claude transcripts.
 
 Prints each match as the credential's name and the transcript's path. It
-never prints a credential value: errors report their type only, because a
-traceback can quote the data it failed on.
+never prints a credential value. An error reports its type, plus the file
+name when reading a file fails.
 """
 
 import argparse
@@ -90,9 +90,10 @@ def network_key_patterns(config):
     except (TypeError, ValueError):
         print("network key not searched: not a list of integers", file=sys.stderr)
         return []
-    # Between integers: any run of non-digits, such as list punctuation and
-    # the "\n" escapes of a JSON transcript line, optionally followed by the
-    # line number that cat -n ("12\t") or grep -n ("12:") prints.
+    # Between the network key's integers: any run of non-digits, such as
+    # list punctuation and the "\n" escapes of a JSON transcript line,
+    # optionally followed by the line number that cat -n ("12\t") or
+    # grep -n ("12:") prints.
     decimal = rb"\D{1,24}(?:\d{1,6}(?:\\t|:)\D{0,24})?".join(
         str(b).encode() for b in key
     )
@@ -133,7 +134,7 @@ def main():
         "--config",
         type=Path,
         default=Path("~/.local/state/homeassistant/config").expanduser(),
-        help="Home Assistant configuration directory",
+        help="Home Assistant configuration directory (default: %(default)s)",
     )
     parser.add_argument(
         "--value-file",
@@ -147,7 +148,7 @@ def main():
         nargs="*",
         type=Path,
         default=[Path("~/.claude/projects").expanduser()],
-        help="files or directories to search",
+        help="files or directories to search (default: ~/.claude/projects)",
     )
     args = parser.parse_args()
 
@@ -168,8 +169,8 @@ def main():
 
     files = []
     for root in args.transcripts:
-        # Every file, because a large tool result is saved beside the
-        # transcript rather than inside it.
+        # Search every file, not only transcripts, because a large tool
+        # result is saved beside the transcript rather than inside it.
         files += (
             [root]
             if root.is_file()
@@ -191,8 +192,8 @@ def main():
     names = {name for name, _ in literals} | {name for name, _ in patterns}
     print(
         f"{len(found)} matches; searched {len(files)} files for "
-        f"{len(names)} credentials; skipped {len(skipped)} values shorter "
-        f"than {MIN_LENGTH} characters or referring to secrets.yaml",
+        f"{len(names)} credentials; skipped {len(skipped)} credentials shorter "
+        f"than {MIN_LENGTH} characters or set to !secret",
         file=sys.stderr,
     )
 
