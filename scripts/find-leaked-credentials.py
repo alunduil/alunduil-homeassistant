@@ -6,8 +6,8 @@
 """Report which Home Assistant credentials appear in Claude transcripts.
 
 Prints each match as the credential's name and the path of the file it
-appears in. It never prints a credential value. An error reports its type,
-plus the file's path when reading a file fails.
+appears in. The script never prints a credential value. On an error, it
+prints the error's type, plus the file's path when reading a file fails.
 """
 
 import argparse
@@ -26,7 +26,7 @@ MIN_LENGTH = 8
 
 
 def scalars(value):
-    """The strings a credential value holds, as the file spells them."""
+    """The strings a credential value holds, as its source file spells them."""
     if isinstance(value, str):
         return [value]
     if isinstance(value, int) and not isinstance(value, bool):
@@ -37,7 +37,8 @@ def scalars(value):
 
 
 def leaves(node, path=()):
-    """Yield (key path, value) for each scalar whose own key names a credential."""
+    """Yield (key path, value) for each scalar, or scalar in a list, whose
+    key names a credential."""
     if isinstance(node, dict):
         for key, value in node.items():
             where = (*path, str(key))
@@ -90,7 +91,7 @@ def network_key_patterns(config):
     except (TypeError, ValueError):
         print("network key not searched: not a list of integers", file=sys.stderr)
         return []
-    # Between the network key's integers: any run of non-digits, such as
+    # Between the network key's integers: up to 24 non-digits, such as
     # list punctuation and the "\n" escapes of a JSON transcript line,
     # optionally followed by the line number that cat -n ("12\t") or
     # grep -n ("12:") prints.
@@ -141,7 +142,7 @@ def main():
         action="append",
         default=[],
         metavar="NAME=PATH",
-        help="also search for the value stored in PATH, reported as NAME",
+        help="also search for the value stored in PATH, reported as NAME; repeatable",
     )
     parser.add_argument(
         "transcripts",
@@ -169,8 +170,8 @@ def main():
 
     files = []
     for root in args.transcripts:
-        # Search every file, not only transcripts, because a large tool
-        # result is saved beside the transcript rather than inside it.
+        # Search every file, not only transcripts, because Claude Code saves
+        # a large tool result in a file beside the transcript.
         files += (
             [root]
             if root.is_file()
