@@ -93,6 +93,8 @@ def network_key_patterns(config):
     data = load_yaml(config / "zigbee2mqtt" / "configuration.yaml")
     key = (data.get("advanced") or {}).get("network_key")
     try:
+        if not isinstance(key, list) or not key:
+            raise TypeError
         key = [int(b) for b in key]
     except (TypeError, ValueError):
         print(
@@ -128,8 +130,9 @@ def value_files(pairs):
 
 
 def needles(name, value):
-    """Return the forms of a value to search for: raw, with each ' doubled as
-    a YAML single-quoted string writes it, and escaped once or twice as JSON.
+    """Return four forms of a value to search for: the raw value; the value
+    with each ' doubled, as a YAML single-quoted string writes it; and the raw
+    value escaped once and twice as JSON.
 
     A JSON file such as core.config_entries holds each value escaped once as
     JSON. When Claude reads the file, the transcript stores the file's text
@@ -154,7 +157,10 @@ def main():
         action="append",
         default=[],
         metavar="NAME=PATH",
-        help="also search for the value stored in PATH, reported as NAME; repeatable",
+        help=(
+            "also search for the contents of PATH, less surrounding whitespace,"
+            " reported as NAME; repeatable"
+        ),
     )
     parser.add_argument(
         "transcripts",

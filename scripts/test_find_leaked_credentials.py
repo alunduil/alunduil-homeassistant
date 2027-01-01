@@ -172,6 +172,19 @@ def test_empty_value_file_is_skipped(config, tmp_path):
     assert "skipped\tempty\n" in result.stderr
 
 
+@pytest.mark.parametrize("value", ["[]", "'12345678'"])
+def test_network_key_not_a_list_of_integers_is_skipped(config, tmp_path, value):
+    (config / "zigbee2mqtt" / "configuration.yaml").write_text(
+        f"advanced:\n  network_key: {value}\n"
+    )
+    transcripts = tmp_path / "t"
+    transcripts.mkdir()
+    (transcripts / "a.jsonl").write_text(transcript_line("[1, 2, 3, 4, 5]"))
+    result = run(config, transcripts)
+    assert result.stdout == ""
+    assert "Zigbee network key not searched" in result.stderr
+
+
 def test_missing_file_names_the_file(config, tmp_path):
     (config / "secrets.yaml").unlink()
     result = run(config, tmp_path)

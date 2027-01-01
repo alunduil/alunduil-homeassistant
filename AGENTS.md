@@ -37,7 +37,7 @@ credentials appear in Claude transcripts, by the name of each credential and
 the path of the file it appears in. Ask the operator to run
 `! scripts/find-leaked-credentials.py`, because the script reads files that
 `permissions.deny` blocks. The script reads `secrets.yaml`,
-`.storage/core.config_entries` and the Zigbee2MQTT configuration. Add
+`.storage/core.config_entries`, and the Zigbee2MQTT configuration. Add
 `--value-file NAME=PATH` for each credential kept elsewhere. The script
 finds only current values, so ask the operator to run it before removing or
 rotating a credential.
