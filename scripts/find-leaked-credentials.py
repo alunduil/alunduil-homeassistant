@@ -26,7 +26,7 @@ MIN_LENGTH = 8
 
 
 def scalars(value):
-    """The strings a credential value holds, as its source file spells them."""
+    """Return the strings a credential value holds, as its source file spells them."""
     if isinstance(value, str):
         return [value]
     if isinstance(value, int) and not isinstance(value, bool):
@@ -36,7 +36,7 @@ def scalars(value):
     return []
 
 
-def leaves(node, path=()):
+def credential_leaves(node, path=()):
     """Yield (key path, value) for each scalar under a key that names a
     credential, including each scalar in a list under such a key."""
     if isinstance(node, dict):
@@ -46,10 +46,10 @@ def leaves(node, path=()):
             for scalar in found:
                 yield ".".join(where), scalar
             if not found:
-                yield from leaves(value, where)
+                yield from credential_leaves(value, where)
     elif isinstance(node, list):
         for value in node:
-            yield from leaves(value, (*path, "[]"))
+            yield from credential_leaves(value, (*path, "[]"))
 
 
 def is_searchable(value):
@@ -72,20 +72,19 @@ def config_entries(config):
     path = config / ".storage" / "core.config_entries"
     for entry in json.loads(path.read_text())["data"]["entries"]:
         section = {"data": entry.get("data"), "options": entry.get("options")}
-        for where, value in leaves(section):
+        for where, value in credential_leaves(section):
             yield f"core.config_entries:{entry.get('domain')}.{where}", value
 
 
 def zigbee2mqtt(config):
     data = load_yaml(config / "zigbee2mqtt" / "configuration.yaml")
-    for where, value in leaves(data):
+    for where, value in credential_leaves(data):
         yield f"zigbee2mqtt:{where}", value
 
 
 def network_key_patterns(config):
-    """Return patterns for the Zigbee network key, which the configuration
-    stores as a list of integers, in the forms a transcript shows it:
-    decimal integers or hex."""
+    """Return patterns that match the Zigbee network key as decimal integers
+    or as hex. The configuration stores the key as a list of integers."""
     data = load_yaml(config / "zigbee2mqtt" / "configuration.yaml")
     key = (data.get("advanced") or {}).get("network_key")
     try:
@@ -96,7 +95,7 @@ def network_key_patterns(config):
     # Between the network key's integers: up to 24 non-digits, such as
     # list punctuation and the "\n" escapes of a JSON transcript line,
     # optionally followed by the line number that cat -n ("12\t") or
-    # grep -n ("12:") prints.
+    # grep -n ("12:") prints and up to 24 more non-digits.
     decimal = rb"\D{1,24}(?:\d{1,6}(?:\\t|:)\D{0,24})?".join(
         str(b).encode() for b in key
     )
@@ -120,8 +119,8 @@ def value_files(pairs):
 
 
 def needles(name, value):
-    """The forms of a value to search for: raw, quoted as YAML, and escaped
-    once or twice as JSON.
+    """Return the forms of a value to search for: raw, quoted as YAML, and
+    escaped once or twice as JSON.
 
     When Claude reads a JSON file such as core.config_entries, the transcript
     stores the file's already escaped text as a JSON string, escaping it a
