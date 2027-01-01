@@ -132,9 +132,9 @@ def value_files(pairs):
 
 def needles(name, value):
     """Return (credential name, form) pairs, one for each distinct form of a
-    value to search for: the raw value; the value with each ' doubled, as a
-    YAML single-quoted string writes it; and the raw value escaped once and
-    twice as JSON.
+    value to search for: the raw value; the value with each single quote (')
+    doubled, as a YAML single-quoted string writes it; and the raw value
+    escaped once and twice as JSON.
 
     A JSON file such as core.config_entries holds each value escaped once as
     JSON. When Claude reads the file, the transcript stores the file's text
