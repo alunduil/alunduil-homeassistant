@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 SCRIPT = Path(__file__).with_name("find-leaked-credentials.py")
-KEY = [17, 34, 51, 68, 85, 102, 119, 136, 153, 170, 187, 204, 221, 238, 255, 1]
+NETWORK_KEY = [17, 34, 51, 68, 85, 102, 119, 136, 153, 170, 187, 204, 221, 238, 255, 1]
 TODOIST = "TESTtodoist0123456789"
 ACCESS = "TESTaccess9876543210"
 QUOTED = 'TEST"pass\\word'
@@ -47,7 +47,7 @@ def config(tmp_path):
     )
     (root / "zigbee2mqtt" / "configuration.yaml").write_text(
         f"mqtt:\n  password: {MQTT}\nadvanced:\n  network_key:\n"
-        + "".join(f"    - {b}\n" for b in KEY)
+        + "".join(f"    - {b}\n" for b in NETWORK_KEY)
     )
     return root
 
@@ -74,16 +74,17 @@ def matches(result, root):
 
 
 NETWORK_KEY_FORMS = {
-    "block": "advanced:\n  network_key:\n" + "".join(f"    - {b}\n" for b in KEY),
-    "flow": f"network_key: {KEY}",
-    "cat-n": "".join(f"    {20 + i}\t    - {b}\n" for i, b in enumerate(KEY)),
-    "grep-n": "".join(f"{20 + i}:    - {b}\n" for i, b in enumerate(KEY)),
-    "crlf": "".join(f"    - {b}\r\n" for b in KEY),
-    "hex": "".join(f"{b:02x}" for b in KEY),
-    "hex-0x": ", ".join(f"0x{b:02X}" for b in KEY),
-    "hex-lines": ", ".join(f"0x{b:02x}" for b in KEY[:8])
+    "block": "advanced:\n  network_key:\n"
+    + "".join(f"    - {b}\n" for b in NETWORK_KEY),
+    "flow": f"network_key: {NETWORK_KEY}",
+    "cat-n": "".join(f"    {20 + i}\t    - {b}\n" for i, b in enumerate(NETWORK_KEY)),
+    "grep-n": "".join(f"{20 + i}:    - {b}\n" for i, b in enumerate(NETWORK_KEY)),
+    "crlf": "".join(f"    - {b}\r\n" for b in NETWORK_KEY),
+    "hex": "".join(f"{b:02x}" for b in NETWORK_KEY),
+    "hex-0x": ", ".join(f"0x{b:02X}" for b in NETWORK_KEY),
+    "hex-lines": ", ".join(f"0x{b:02x}" for b in NETWORK_KEY[:8])
     + "\n"
-    + ", ".join(f"0x{b:02x}" for b in KEY[8:]),
+    + ", ".join(f"0x{b:02x}" for b in NETWORK_KEY[8:]),
 }
 
 
@@ -98,7 +99,7 @@ def test_network_key_forms(config, tmp_path, form):
     }
 
 
-def test_values_in_each_escaping(config, tmp_path):
+def test_values_in_each_form_and_location(config, tmp_path):
     transcripts = tmp_path / "t"
     (transcripts / "sub" / "tool-results").mkdir(parents=True)
     (transcripts / "quoted.jsonl").write_text(transcript_line(f"was {QUOTED} ok"))
@@ -139,7 +140,7 @@ def test_output_holds_no_value(config, tmp_path):
     result = run(config, transcripts)
     assert result.stdout
     assert "TEST" not in result.stdout + result.stderr
-    assert str(KEY[:4])[1:-1] not in result.stdout + result.stderr
+    assert str(NETWORK_KEY[:4])[1:-1] not in result.stdout + result.stderr
 
 
 def test_empty_value_file_is_skipped(config, tmp_path):

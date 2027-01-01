@@ -5,9 +5,9 @@
 # ///
 """Report which Home Assistant credentials appear in Claude transcripts.
 
-Prints each match as the credential's name and the transcript's path. It
-never prints a credential value. An error reports its type, plus the file
-name when reading a file fails.
+Prints each match as the credential's name and the path of the file it
+appears in. It never prints a credential value. An error reports its type,
+plus the file's path when reading a file fails.
 """
 
 import argparse
@@ -37,7 +37,7 @@ def scalars(value):
 
 
 def leaves(node, path=()):
-    """Yield (path, value) for each scalar whose own key names a credential."""
+    """Yield (key path, value) for each scalar whose own key names a credential."""
     if isinstance(node, dict):
         for key, value in node.items():
             where = (*path, str(key))
