@@ -131,9 +131,9 @@ def needles(name, value):
     """Return the forms of a value to search for: raw, single-quoted as YAML, and
     escaped once or twice as JSON.
 
-    When Claude reads a JSON file such as core.config_entries, the transcript
-    stores the file's already escaped text as a JSON string, escaping it a
-    second time.
+    A JSON file such as core.config_entries holds each value escaped once as
+    JSON. When Claude reads the file, the transcript stores the file's text
+    as a JSON string, which escapes each value a second time.
     """
     once = json.dumps(value)[1:-1]
     twice = json.dumps(once)[1:-1]
