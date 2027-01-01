@@ -39,9 +39,9 @@ def scalars(value):
 
 def credential_leaves(node, path=()):
     """Yield (key path, value) for each scalar under a key that names a
-    credential, including each scalar in a list under such a key. When a
-    credential key's value is a mapping, the search continues inside it, and
-    only keys that name a credential yield values."""
+    credential, including each scalar in a list under such a key. The search
+    goes into every nested mapping, including one under a credential key, and
+    yields only scalars under keys that name a credential."""
     if isinstance(node, dict):
         for key, value in node.items():
             where = (*path, str(key))
@@ -87,8 +87,8 @@ def zigbee2mqtt(config):
 
 def network_key_patterns(config):
     """Return patterns that match the Zigbee network key written as decimal
-    integers or as hex bytes. The configuration stores the key as a list
-    of integers."""
+    integers or as hex bytes. The Zigbee2MQTT configuration normally stores
+    the key as a list of integers."""
     data = load_yaml(config / "zigbee2mqtt" / "configuration.yaml")
     key = (data.get("advanced") or {}).get("network_key")
     try:
@@ -102,8 +102,9 @@ def network_key_patterns(config):
     # The decimal pattern allows up to 24 non-digits between the key's
     # integers, such as list punctuation and the "\n" escapes of a JSON
     # transcript line. Between two of the key's integers, the pattern also
-    # allows a line number as cat -n ("12" and a tab, raw or escaped) or
-    # grep -n ("12:") prints it, followed by up to 24 more non-digits.
+    # allows a line number in the form cat -n prints ("12" and a tab, raw or
+    # escaped) or grep -n prints ("12:"), followed by up to 24 more
+    # non-digits.
     decimal = rb"\D{1,24}(?:\d{1,6}(?:\\t|\t|:)\D{0,24})?".join(
         str(b).encode() for b in key
     )
