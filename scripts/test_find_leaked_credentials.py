@@ -151,6 +151,7 @@ def test_empty_value_file_is_skipped(config, tmp_path):
     empty.write_text("\n")
     result = run(config, transcripts, "--value-file", f"empty={empty}")
     assert result.stdout == ""
+    assert "skipped\tempty\n" in result.stderr
 
 
 def test_missing_file_names_the_file(config, tmp_path):

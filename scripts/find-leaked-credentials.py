@@ -37,8 +37,8 @@ def scalars(value):
 
 
 def leaves(node, path=()):
-    """Yield (key path, value) for each scalar, or scalar in a list, whose
-    key names a credential."""
+    """Yield (key path, value) for each scalar under a key that names a
+    credential, including each scalar in a list under such a key."""
     if isinstance(node, dict):
         for key, value in node.items():
             where = (*path, str(key))
@@ -83,8 +83,9 @@ def zigbee2mqtt(config):
 
 
 def network_key_patterns(config):
-    """Match the Zigbee network key, stored as a list of integers, in the
-    forms a transcript shows it: a list of decimal integers, or hex."""
+    """Return patterns for the Zigbee network key, which the configuration
+    stores as a list of integers, in the forms a transcript shows it:
+    decimal integers or hex."""
     data = load_yaml(config / "zigbee2mqtt" / "configuration.yaml")
     key = (data.get("advanced") or {}).get("network_key")
     try:
@@ -196,10 +197,12 @@ def main():
     names = {name for name, _ in literals} | {name for name, _ in patterns}
     print(
         f"{len(found)} matches; searched {len(files)} files for "
-        f"{len(names)} credentials; skipped {len(skipped)} credentials shorter "
-        f"than {MIN_LENGTH} characters or set to !secret",
+        f"{len(names)} credentials; also skipped {len(skipped)} credentials "
+        f"with a value shorter than {MIN_LENGTH} characters or set to !secret",
         file=sys.stderr,
     )
+    for name in sorted(skipped):
+        print(f"skipped\t{name}", file=sys.stderr)
 
 
 if __name__ == "__main__":
