@@ -10,8 +10,8 @@ import pytest
 SCRIPT = Path(__file__).with_name("find-leaked-credentials.py")
 NETWORK_KEY = [17, 34, 51, 68, 85, 102, 119, 136, 153, 170, 187, 204, 221, 238, 255, 1]
 TODOIST = "TESTtodoist0123456789"
-ACCESS = "TESTaccess9876543210"
-QUOTED = 'TEST"pass\\word'
+ACCESS_TOKEN = "TESTaccess9876543210"
+QUOTED_PASSWORD = 'TEST"pass\\word'
 MQTT = "TESTmqttpassword"
 
 
@@ -36,10 +36,10 @@ def config(tmp_path):
             "domain": "oauth",
             "data": {
                 "auth_implementation": "oauth_implementation",
-                "token": {"access_token": ACCESS, "token_type": "Bearer"},
+                "token": {"access_token": ACCESS_TOKEN, "token_type": "Bearer"},
             },
         },
-        {"domain": "quoted", "options": {"password": QUOTED}},
+        {"domain": "quoted", "options": {"password": QUOTED_PASSWORD}},
         {"domain": "esphome", "data": {"noise_psk": "TESTnoisepsk00000000"}},
     ]
     (root / ".storage" / "core.config_entries").write_text(
@@ -99,15 +99,27 @@ def test_network_key_forms(config, tmp_path, form):
     }
 
 
+def test_network_key_in_raw_tool_result(config, tmp_path):
+    transcripts = tmp_path / "t"
+    transcripts.mkdir()
+    (transcripts / "out.txt").write_text(NETWORK_KEY_FORMS["cat-n"])
+    result = run(config, transcripts)
+    assert matches(result, transcripts) == {
+        ("zigbee2mqtt:advanced.network_key", "out.txt")
+    }
+
+
 def test_values_in_each_form_and_location(config, tmp_path):
     transcripts = tmp_path / "t"
     (transcripts / "sub" / "tool-results").mkdir(parents=True)
-    (transcripts / "quoted.jsonl").write_text(transcript_line(f"was {QUOTED} ok"))
+    (transcripts / "quoted.jsonl").write_text(
+        transcript_line(f"was {QUOTED_PASSWORD} ok")
+    )
     entries = (config / ".storage" / "core.config_entries").read_text()
     (transcripts / "doubled.jsonl").write_text(transcript_line(entries))
     secrets = (config / "secrets.yaml").read_text()
     (transcripts / "yaml.jsonl").write_text(transcript_line(secrets))
-    (transcripts / "sub" / "agent.jsonl").write_text(transcript_line(ACCESS))
+    (transcripts / "sub" / "agent.jsonl").write_text(transcript_line(ACCESS_TOKEN))
     (transcripts / "sub" / "tool-results" / "out.txt").write_text(MQTT)
     found = matches(run(config, transcripts), transcripts)
     assert {
@@ -135,7 +147,13 @@ def test_no_match_on_short_or_non_credential_values(config, tmp_path):
 def test_output_holds_no_value(config, tmp_path):
     transcripts = tmp_path / "t"
     transcripts.mkdir()
-    everything = [TODOIST, ACCESS, QUOTED, MQTT, NETWORK_KEY_FORMS["flow"]]
+    everything = [
+        TODOIST,
+        ACCESS_TOKEN,
+        QUOTED_PASSWORD,
+        MQTT,
+        NETWORK_KEY_FORMS["flow"],
+    ]
     (transcripts / "all.jsonl").write_text(transcript_line(" ".join(everything)))
     result = run(config, transcripts)
     assert result.stdout

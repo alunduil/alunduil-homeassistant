@@ -38,7 +38,8 @@ def scalars(value):
 
 def credential_leaves(node, path=()):
     """Yield (key path, value) for each scalar under a key that names a
-    credential, including each scalar in a list under such a key."""
+    credential, including each scalar in a list under such a key. Below a
+    credential key whose value is a mapping, the search continues."""
     if isinstance(node, dict):
         for key, value in node.items():
             where = (*path, str(key))
@@ -83,23 +84,28 @@ def zigbee2mqtt(config):
 
 
 def network_key_patterns(config):
-    """Return patterns that match the Zigbee network key as decimal integers
-    or as hex. The configuration stores the key as a list of integers."""
+    """Return patterns that match the Zigbee network key written as decimal
+    integers or as a hex string. The configuration stores the key as a list
+    of integers."""
     data = load_yaml(config / "zigbee2mqtt" / "configuration.yaml")
     key = (data.get("advanced") or {}).get("network_key")
     try:
         key = [int(b) for b in key]
     except (TypeError, ValueError):
-        print("network key not searched: not a list of integers", file=sys.stderr)
+        print(
+            "Zigbee network key not searched: not a list of integers",
+            file=sys.stderr,
+        )
         return []
-    # Between the network key's integers: up to 24 non-digits, such as
-    # list punctuation and the "\n" escapes of a JSON transcript line,
-    # optionally followed by the line number that cat -n ("12\t") or
-    # grep -n ("12:") prints and up to 24 more non-digits.
-    decimal = rb"\D{1,24}(?:\d{1,6}(?:\\t|:)\D{0,24})?".join(
+    # The decimal pattern allows up to 24 non-digits between the key's
+    # integers, such as list punctuation and the "\n" escapes of a JSON
+    # transcript line. A line number that cat -n ("12" and a tab, raw or
+    # escaped) or grep -n ("12:") prints may follow, with up to 24 more
+    # non-digits after it.
+    decimal = rb"\D{1,24}(?:\d{1,6}(?:\\t|\t|:)\D{0,24})?".join(
         str(b).encode() for b in key
     )
-    hexa = rb"(?:[\s,:\-]|\\[nrt]){0,8}".join(rb"(?:0x)?%02x" % b for b in key)
+    hexadecimal = rb"(?:[\s,:\-]|\\[nrt]){0,8}".join(rb"(?:0x)?%02x" % b for b in key)
     return [
         (
             "zigbee2mqtt:advanced.network_key",
@@ -107,7 +113,7 @@ def network_key_patterns(config):
         ),
         (
             "zigbee2mqtt:advanced.network_key",
-            re.compile(rb"(?i)(?<![0-9a-f])" + hexa + rb"(?![0-9a-f])"),
+            re.compile(rb"(?i)(?<![0-9a-f])" + hexadecimal + rb"(?![0-9a-f])"),
         ),
     ]
 
