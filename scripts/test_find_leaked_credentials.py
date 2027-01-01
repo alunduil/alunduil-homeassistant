@@ -173,7 +173,7 @@ def test_empty_value_file_is_skipped(config, tmp_path):
 
 
 @pytest.mark.parametrize("value", ["[]", "'12345678'"])
-def test_network_key_not_a_list_of_integers_is_skipped(config, tmp_path, value):
+def test_network_key_not_a_list_of_integers_is_not_searched(config, tmp_path, value):
     (config / "zigbee2mqtt" / "configuration.yaml").write_text(
         f"advanced:\n  network_key: {value}\n"
     )

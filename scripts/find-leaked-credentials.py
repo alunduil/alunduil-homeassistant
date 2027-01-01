@@ -88,8 +88,8 @@ def zigbee2mqtt(config):
 def network_key_patterns(config):
     """Return (name, pattern) pairs that match the Zigbee network key written
     as decimal integers or as hex bytes. The Zigbee2MQTT configuration
-    normally stores the key as a list of integers; for any other value,
-    print that the key was not searched and return an empty list."""
+    normally stores the key as a list of integers. When the key is not a list
+    of integers, print that it was not searched and return an empty list."""
     data = load_yaml(config / "zigbee2mqtt" / "configuration.yaml")
     key = (data.get("advanced") or {}).get("network_key")
     try:
@@ -130,9 +130,10 @@ def value_files(pairs):
 
 
 def needles(name, value):
-    """Return (name, form) pairs for each distinct form of a value to search
-    for: the raw value; the value with each ' doubled, as a YAML single-quoted
-    string writes it; and the raw value escaped once and twice as JSON.
+    """Return (credential name, form) pairs, one for each distinct form of a
+    value to search for: the raw value; the value with each ' doubled, as a
+    YAML single-quoted string writes it; and the raw value escaped once and
+    twice as JSON.
 
     A JSON file such as core.config_entries holds each value escaped once as
     JSON. When Claude reads the file, the transcript stores the file's text
