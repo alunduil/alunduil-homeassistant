@@ -99,12 +99,11 @@ def network_key_patterns(config):
             file=sys.stderr,
         )
         return []
-    # The decimal pattern allows up to 24 non-digits between the key's
-    # integers, such as list punctuation and the "\n" escapes of a JSON
-    # transcript line. Between two of the key's integers, the pattern also
-    # allows a line number in the form cat -n prints ("12" and a tab, raw or
-    # escaped) or grep -n prints ("12:"), followed by up to 24 more
-    # non-digits.
+    # The decimal pattern allows up to 24 non-digits between two of the
+    # network key's integers, such as list punctuation and the "\n" escapes
+    # of a JSON transcript line. After those non-digits, the gap may also
+    # hold a line number in the form cat -n prints ("12" and a tab, raw or
+    # escaped) or grep -n prints ("12:"), then up to 24 more non-digits.
     decimal = rb"\D{1,24}(?:\d{1,6}(?:\\t|\t|:)\D{0,24})?".join(
         str(b).encode() for b in key
     )
@@ -128,8 +127,8 @@ def value_files(pairs):
 
 
 def needles(name, value):
-    """Return the forms of a value to search for: raw, single-quoted as YAML, and
-    escaped once or twice as JSON.
+    """Return the forms of a value to search for: raw, with each ' doubled as
+    a YAML single-quoted string writes it, and escaped once or twice as JSON.
 
     A JSON file such as core.config_entries holds each value escaped once as
     JSON. When Claude reads the file, the transcript stores the file's text

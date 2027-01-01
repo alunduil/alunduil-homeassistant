@@ -9,10 +9,10 @@ import pytest
 
 SCRIPT = Path(__file__).with_name("find-leaked-credentials.py")
 NETWORK_KEY = [17, 34, 51, 68, 85, 102, 119, 136, 153, 170, 187, 204, 221, 238, 255, 1]
-TODOIST = "TESTtodoist0123456789"
+TODOIST_TOKEN = "TESTtodoist0123456789"
 ACCESS_TOKEN = "TESTaccess9876543210"
 QUOTED_PASSWORD = 'TEST"pass\\word'
-MQTT = "TESTmqttpassword"
+MQTT_PASSWORD = "TESTmqttpassword"
 
 
 def transcript_line(text):
@@ -25,13 +25,13 @@ def config(tmp_path):
     (root / ".storage").mkdir(parents=True)
     (root / "zigbee2mqtt").mkdir()
     (root / "secrets.yaml").write_text(
-        f"todoist_api_token: {TODOIST}\n"
+        f"todoist_api_token: {TODOIST_TOKEN}\n"
         "short: abc\n"
         "pin_code: 00012345\n"
         "quoted: 'TESTit''s12345'\n"
     )
     entries = [
-        {"domain": "todoist", "data": {"token": TODOIST}},
+        {"domain": "todoist", "data": {"token": TODOIST_TOKEN}},
         {
             "domain": "oauth",
             "data": {
@@ -46,7 +46,7 @@ def config(tmp_path):
         json.dumps({"data": {"entries": entries}}, indent=2)
     )
     (root / "zigbee2mqtt" / "configuration.yaml").write_text(
-        f"mqtt:\n  password: {MQTT}\nadvanced:\n  network_key:\n"
+        f"mqtt:\n  password: {MQTT_PASSWORD}\nadvanced:\n  network_key:\n"
         + "".join(f"    - {b}\n" for b in NETWORK_KEY)
     )
     return root
@@ -120,7 +120,7 @@ def test_values_in_each_form_and_location(config, tmp_path):
     secrets = (config / "secrets.yaml").read_text()
     (transcripts / "yaml.jsonl").write_text(transcript_line(secrets))
     (transcripts / "sub" / "agent.jsonl").write_text(transcript_line(ACCESS_TOKEN))
-    (transcripts / "sub" / "tool-results" / "out.txt").write_text(MQTT)
+    (transcripts / "sub" / "tool-results" / "out.txt").write_text(MQTT_PASSWORD)
     found = matches(run(config, transcripts), transcripts)
     assert {
         ("core.config_entries:quoted.options.password", "quoted.jsonl"),
@@ -148,10 +148,10 @@ def test_output_holds_no_value(config, tmp_path):
     transcripts = tmp_path / "t"
     transcripts.mkdir()
     everything = [
-        TODOIST,
+        TODOIST_TOKEN,
         ACCESS_TOKEN,
         QUOTED_PASSWORD,
-        MQTT,
+        MQTT_PASSWORD,
         NETWORK_KEY_FORMS["flow"],
     ]
     (transcripts / "all.jsonl").write_text(transcript_line(" ".join(everything)))
