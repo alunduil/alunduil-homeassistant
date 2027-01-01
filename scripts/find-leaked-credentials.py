@@ -26,7 +26,8 @@ MIN_LENGTH = 8
 
 
 def scalars(value):
-    """Return the strings a credential value holds, as its source file spells them."""
+    """Return the strings a credential value holds, with each integer as its
+    decimal digits."""
     if isinstance(value, str):
         return [value]
     if isinstance(value, int) and not isinstance(value, bool):
@@ -38,8 +39,9 @@ def scalars(value):
 
 def credential_leaves(node, path=()):
     """Yield (key path, value) for each scalar under a key that names a
-    credential, including each scalar in a list under such a key. Below a
-    credential key whose value is a mapping, the search continues."""
+    credential, including each scalar in a list under such a key. When a
+    credential key's value is a mapping, the search continues inside it, and
+    only keys that name a credential yield values."""
     if isinstance(node, dict):
         for key, value in node.items():
             where = (*path, str(key))
@@ -85,7 +87,7 @@ def zigbee2mqtt(config):
 
 def network_key_patterns(config):
     """Return patterns that match the Zigbee network key written as decimal
-    integers or as a hex string. The configuration stores the key as a list
+    integers or as hex bytes. The configuration stores the key as a list
     of integers."""
     data = load_yaml(config / "zigbee2mqtt" / "configuration.yaml")
     key = (data.get("advanced") or {}).get("network_key")
@@ -99,9 +101,9 @@ def network_key_patterns(config):
         return []
     # The decimal pattern allows up to 24 non-digits between the key's
     # integers, such as list punctuation and the "\n" escapes of a JSON
-    # transcript line. A line number that cat -n ("12" and a tab, raw or
-    # escaped) or grep -n ("12:") prints may follow, with up to 24 more
-    # non-digits after it.
+    # transcript line. Between two of the key's integers, the pattern also
+    # allows a line number as cat -n ("12" and a tab, raw or escaped) or
+    # grep -n ("12:") prints it, followed by up to 24 more non-digits.
     decimal = rb"\D{1,24}(?:\d{1,6}(?:\\t|\t|:)\D{0,24})?".join(
         str(b).encode() for b in key
     )
@@ -125,7 +127,7 @@ def value_files(pairs):
 
 
 def needles(name, value):
-    """Return the forms of a value to search for: raw, quoted as YAML, and
+    """Return the forms of a value to search for: raw, single-quoted as YAML, and
     escaped once or twice as JSON.
 
     When Claude reads a JSON file such as core.config_entries, the transcript
