@@ -99,8 +99,8 @@ def network_key_patterns(config):
             file=sys.stderr,
         )
         return []
-    # The decimal pattern allows up to 24 non-digits between two of the
-    # network key's integers, such as list punctuation and the "\n" escapes
+    # The decimal pattern allows up to 24 non-digits between adjacent
+    # integers of the network key, such as list punctuation and the "\n" escapes
     # of a JSON transcript line. After those non-digits, the gap may also
     # hold a line number in the form cat -n prints ("12" and a tab, raw or
     # escaped) or grep -n prints ("12:"), then up to 24 more non-digits.
@@ -182,7 +182,7 @@ def main():
     files = []
     for root in args.transcripts:
         # Search every file, not only transcripts, because Claude Code saves
-        # a large tool result in a file beside the transcript.
+        # a large tool result in a file under a folder beside the transcript.
         files += (
             [root]
             if root.is_file()
