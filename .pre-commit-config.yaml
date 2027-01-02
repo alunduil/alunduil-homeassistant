@@ -25,3 +25,21 @@ repos:
     rev: v1.7.12
     hooks:
       - id: actionlint
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: test-scripts
+        name: Test find-leaked-credentials.py
+        entry: pytest scripts
+        language: python
+        # Pin PyYAML to the version that scripts/find-leaked-credentials.py
+        # pins, so the test runs the version the operator runs.
+        additional_dependencies: [pytest==9.2.0, pyyaml==6.0.5]
+        files: ^scripts/
+        pass_filenames: false

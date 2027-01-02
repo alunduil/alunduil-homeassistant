@@ -30,6 +30,19 @@ Leave `secrets.yaml` and the credential files in `.storage/` unread; Claude
 Code denies them. The rest of `.storage/` is readable, including registries,
 restored state, and automation traces in `trace.saved_traces`.
 
+## Finding credentials in transcripts
+
+`scripts/find-leaked-credentials.py` reports which Home Assistant
+credentials appear in Claude transcripts, by the name of each credential and
+the path of the file it appears in. Ask the operator to run
+`! scripts/find-leaked-credentials.py`, because the script reads files that
+`permissions.deny` blocks. The script reads `secrets.yaml`,
+`.storage/core.config_entries`, and the Zigbee2MQTT configuration, and
+misses the other credential files in `.storage/`. Add
+`--value-file NAME=PATH` for each credential kept elsewhere in a file of its
+own. The script finds only current values, so ask the operator to run it
+before removing or rotating a credential.
+
 ## Choose where to read state, traces, and logs
 
 - Entity states: the `home-assistant` MCP server's `GetLiveContext` tool.
